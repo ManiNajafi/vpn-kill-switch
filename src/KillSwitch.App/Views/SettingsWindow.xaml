@@ -19,7 +19,7 @@
                         <TextBlock Text="When the window is closed:" Margin="0,0,0,4"/>
                         <RadioButton Content="Minimize to tray — protection stays as it is" IsChecked="{Binding CloseMinimizesToTray}" Margin="8,2"/>
                         <RadioButton Content="Turn the kill switch OFF and exit (asks for confirmation)" Margin="8,2" x:Name="ExitAndDisableRadio"/>
-                        <CheckBox Content="Start dashboard when I sign in to Windows" IsChecked="{Binding StartWithWindows}" Margin="0,10,0,2"/>
+                        <CheckBox Content="Start dashboard (tray) when I sign in to Windows: always on, because protection also starts with Windows" IsChecked="True" IsEnabled="False" Margin="0,10,0,2"/>
                         <CheckBox Content="Start minimized to tray" IsChecked="{Binding StartMinimized}" Margin="0,2"/>
                         <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
                                    Text="Protection itself does not depend on the dashboard: the Windows service restores it at startup, before you sign in."/>

@@ -42,22 +42,21 @@ public sealed record GuiSettings
     }
 }
 
-/// <summary>Starts the dashboard at user logon (HKCU Run). Protection itself starts with the service, independently.</summary>
+/// <summary>
+/// The installer registers the dashboard for every user at logon (HKLM Run, "--tray"), because the service also starts
+/// with Windows and the user must always be able to see and turn off protection. The old per-user entry is removed
+/// so the dashboard does not start twice.
+/// </summary>
 public static class StartupRegistration
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "VPNKillSwitch";
 
-    public static bool IsEnabled()
-    {
-        using var key = Registry.CurrentUser.OpenSubKey(RunKey);
-        return key?.GetValue(ValueName) is string;
-    }
+    public static bool IsEnabled() => true;
 
     public static void Set(bool enabled)
     {
         using var key = Registry.CurrentUser.CreateSubKey(RunKey);
-        if (enabled) key.SetValue(ValueName, $"\"{Environment.ProcessPath}\" --tray");
-        else key.DeleteValue(ValueName, throwOnMissingValue: false);
+        key.DeleteValue(ValueName, throwOnMissingValue: false);
     }
 }

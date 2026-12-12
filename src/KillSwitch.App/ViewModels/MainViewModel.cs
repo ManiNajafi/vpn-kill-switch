@@ -133,7 +133,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         CommandError = null;
         try
         {
-            var resp = await _ipc.SendAsync(new IpcRequest(IpcCommand.SetGhostMode, _seq, GhostEnable: on, GhostAlignTimeZone: alignTz));
+            var resp = await SendStartingServiceAsync(new IpcRequest(IpcCommand.SetGhostMode, _seq, GhostEnable: on, GhostAlignTimeZone: alignTz));
             if (resp.Status is { } s) Apply(s);
             if (!resp.Ok) CommandError = resp.Error;
             return resp.Ok;
@@ -211,7 +211,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(IsProtectionOn));
         try
         {
-            var resp = await _ipc.SendAsync(new IpcRequest(on ? IpcCommand.Enable : IpcCommand.Disable, _seq));
+            var resp = await SendStartingServiceAsync(new IpcRequest(on ? IpcCommand.Enable : IpcCommand.Disable, _seq));
             if (resp.Status is { } s) Apply(s);
             if (!resp.Ok) CommandError = resp.Error;
             return resp.Ok;
@@ -251,8 +251,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             {
                 ServiceReachable = false;
                 Kind = StatusKind.Error;
-                Headline = "SERVICE NOT REACHABLE";
-                Subline = "If protection was ON, direct internet stays blocked by the firewall. Start the VPNKillSwitch service, or use KillSwitch.Recovery.";
+                Headline = "SERVICE STOPPED";
+                Subline = "The protection service is not running. Use a switch to start it again. If protection was ON, direct internet stays blocked until then (or use Emergency restore).";
             }
         }
         finally
@@ -416,6 +416,31 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             .Distinct().ToList();
         if (servers.Count == 0) return "none";
         return servers.Count == 1 ? servers[0] : $"{servers[0]} (+{servers.Count - 1} more)";
+    }
+
+    /// <summary>
+    /// Sends a command; if the service is not running (stopped or killed), starts it and retries, so a click on a
+    /// switch never silently does nothing. The started service restores its own persisted protection state first.
+    /// </summary>
+    private async Task<IpcResponse> SendStartingServiceAsync(IpcRequest request)
+    {
+        try
+        {
+            return await _ipc.SendAsync(request);
+        }
+        catch (Exception) when (!ServiceReachable)
+        {
+            Headline = "STARTING SERVICE";
+            Subline = "The protection service was not running; starting it…";
+            if (!await Services.ServiceStarter.EnsureStartedAsync())
+                throw new InvalidOperationException("the VPNKillSwitch service is stopped and could not be started (administrator approval declined?).");
+            var deadline = DateTime.UtcNow.AddSeconds(20);
+            while (true)
+            {
+                try { return await _ipc.SendAsync(request); }
+                catch (Exception) when (DateTime.UtcNow < deadline) { await Task.Delay(500); }
+            }
+        }
     }
 
     public void Dispose() => _timer.Stop();

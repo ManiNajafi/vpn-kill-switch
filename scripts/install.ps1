@@ -102,6 +102,16 @@ if (-not $existing) {
 & sc.exe sidtype $ServiceName unrestricted | Out-Null
 & sc.exe failure $ServiceName reset= 86400 actions= restart/0/restart/5000/restart/30000 | Out-Null
 & sc.exe failureflag $ServiceName 1 | Out-Null                            # also restart on non-crash failures
+# Let signed-in (interactive) users START the service, so the dashboard can bring it back after it was stopped
+# (e.g. from Task Manager). Only start + query status: stopping, reconfiguring or deleting still need Administrator.
+$sddl = ((& sc.exe sdshow $ServiceName) -join '').Trim()
+# Windows stores the rights reordered (LCRPLO), so look for any IU ACE that already grants start (RP).
+if ($sddl -match '^D:' -and $sddl -notmatch '\(A;;[A-Z]*RP[A-Z]*;;;IU\)') {
+    $ace = '(A;;RPLCLO;;;IU)'
+    $i = $sddl.IndexOf('S:')
+    $newSddl = if ($i -gt 0) { $sddl.Insert($i, $ace) } else { $sddl + $ace }
+    & sc.exe sdset $ServiceName $newSddl | Out-Null
+}
 
 if (-not [System.Diagnostics.EventLog]::SourceExists($DisplayName)) {
     [System.Diagnostics.EventLog]::CreateEventSource($DisplayName, 'Application')
@@ -122,6 +132,11 @@ $s.Arguments = '/k "' + (Join-Path $InstallDir 'KillSwitch.Recovery.exe') + '" p
 $s.WorkingDirectory = $InstallDir
 $s.Description = 'Removes only VPN Kill Switch filters and restores direct connectivity (asks for confirmation).'
 $s.Save()
+
+# 4b. Dashboard in the tray at every logon (all users). The service starts with Windows and may block the
+#     internet (fail-closed), so the user must always see the app and be able to turn protection off.
+New-ItemProperty -Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' -Name $ServiceName `
+    -Value ('"' + (Join-Path $InstallDir 'KillSwitch.App.exe') + '" --tray') -PropertyType String -Force | Out-Null
 
 # 5. Start.
 if (-not $NoStart) {

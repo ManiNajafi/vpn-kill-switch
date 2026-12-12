@@ -177,7 +177,7 @@
                                     <TextBlock Text="Blocks every direct connection; internet only through a verified VPN tunnel." TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <ToggleButton Grid.Column="2" Style="{StaticResource BigSwitch}" Tag="{StaticResource Green}" VerticalAlignment="Top"
-                                              IsChecked="{Binding IsProtectionOn, Mode=TwoWay}" IsEnabled="{Binding ServiceReachable}"
+                                              IsChecked="{Binding IsProtectionOn, Mode=TwoWay}"
                                               AutomationProperties.Name="Kill switch"/>
                             </Grid>
                             <Border Style="{StaticResource StatusPill}" Margin="0,16,0,0">
@@ -216,7 +216,7 @@
                                     <TextBlock Text="Closes non-IP leaks: geolocation, WebRTC and time-zone mismatch. Fully reversible." TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <ToggleButton Grid.Column="2" Style="{StaticResource BigSwitch}" Tag="{StaticResource Accent}" VerticalAlignment="Top"
-                                              IsChecked="{Binding IsGhostOn, Mode=TwoWay}" IsEnabled="{Binding ServiceReachable}"
+                                              IsChecked="{Binding IsGhostOn, Mode=TwoWay}"
                                               AutomationProperties.Name="Ghost mode"/>
                             </Grid>
                             <CheckBox Content="Match system time zone to the VPN location" IsChecked="{Binding GhostAlignTimeZone}" Margin="0,16,0,8"/>

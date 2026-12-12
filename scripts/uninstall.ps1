@@ -54,6 +54,7 @@ if (Test-Path $menu) { Remove-Item $menu -Recurse -Force }
 
 # Dashboard autostart for the current user only (other users' HKCU entries point to a missing file and are harmless).
 Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'VPNKillSwitch' -ErrorAction SilentlyContinue
+Remove-ItemProperty -Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'VPNKillSwitch' -ErrorAction SilentlyContinue
 
 Get-Process -Name 'KillSwitch.App' -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Milliseconds 500

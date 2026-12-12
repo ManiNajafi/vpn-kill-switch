@@ -50,4 +50,18 @@ public class ScriptTests
         Assert.DoesNotContain("advfirewall", text, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("NetFirewall", text, StringComparison.OrdinalIgnoreCase);
     }
+
+    [Fact]
+    public void Install_starts_dashboard_at_logon_and_lets_users_start_the_service()
+    {
+        // The service starts with Windows and can block the internet: the dashboard must start too, and must be
+        // able to restart a stopped service without the user hunting for it.
+        var install = File.ReadAllText(Scripts().Single(f => Path.GetFileName(f) == "install.ps1"));
+        Assert.Contains(@"HKLM:\Software\Microsoft\Windows\CurrentVersion\Run", install);
+        Assert.Contains("--tray", install);
+        Assert.Contains("(A;;RPLCLO;;;IU)", install); // start + query only, never stop/config
+
+        var uninstall = File.ReadAllText(Scripts().Single(f => Path.GetFileName(f) == "uninstall.ps1"));
+        Assert.Contains(@"HKLM:\Software\Microsoft\Windows\CurrentVersion\Run", uninstall);
+    }
 }
