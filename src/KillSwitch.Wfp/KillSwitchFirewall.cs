@@ -34,6 +34,8 @@ public interface IKillSwitchFirewall : IDisposable
     void ClearDynamicPermits();
     PurgeResult DisableAll();
     FirewallStatus GetStatus();
+    /// <summary>Other software's outbound block filters (never modified).</summary>
+    IReadOnlyList<string> FindForeignBlockers() => [];
 }
 
 public sealed class KillSwitchFirewall : IKillSwitchFirewall
@@ -185,6 +187,15 @@ public sealed class KillSwitchFirewall : IKillSwitchFirewall
             using var eng = _factory.OpenStatic();
             var filters = eng.EnumerateOwnedFilters();
             return new FirewallStatus(eng.ProviderExists(), eng.SubLayerExists(), IsBaselineComplete(filters), filters);
+        }
+    }
+
+    public IReadOnlyList<string> FindForeignBlockers()
+    {
+        lock (_gate)
+        {
+            using var eng = _factory.OpenStatic();
+            return eng.EnumerateForeignBlockers();
         }
     }
 

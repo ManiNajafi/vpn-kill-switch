@@ -32,7 +32,8 @@ public sealed record EngineStatus(
     NetworkInfo? Network,
     FirewallStatus? Firewall,
     TunAccess TunAccess,
-    IReadOnlyList<int> CorePids);
+    IReadOnlyList<int> CorePids,
+    IReadOnlyList<string>? ForeignBlockers = null);
 
 public sealed record CommandResult(bool Ok, string? Error, EngineStatus Status);
 
@@ -214,7 +215,9 @@ public sealed class ProtectionEngine
             active?.Name,
             snap.DetectedVpns.Select(v => $"{v.Name}{(v.CarriesInternetRoute ? " (routing internet)" : v.IsActive ? " (active)" : " (running)")}").ToList());
         var s = Status;
-        Volatile.Write(ref _status, s with { Network = network, CorePids = snap.Cores.SelectMany(c => c.Pids).Distinct().ToList() });
+        IReadOnlyList<string>? blockers = null;
+        try { blockers = _fw.FindForeignBlockers(); } catch (Exception) { /* diagnostic only */ }
+        Volatile.Write(ref _status, s with { Network = network, CorePids = snap.Cores.SelectMany(c => c.Pids).Distinct().ToList(), ForeignBlockers = blockers });
     }
 
     // ------------------------------------------------------------------ evaluation

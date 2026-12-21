@@ -28,6 +28,9 @@ public interface IWfpEngine : IDisposable
 
     /// <summary>All filters whose provider OR sublayer is ours, from every session.</summary>
     IReadOnlyList<OwnedFilter> EnumerateOwnedFilters();
+
+    /// <summary>Read-only report of outbound block filters owned by other software, grouped by owner.</summary>
+    IReadOnlyList<string> EnumerateForeignBlockers() => [];
 }
 
 public interface IWfpEngineFactory

@@ -105,6 +105,8 @@ try
             Console.WriteLine($"Verified         : {result.Verified}");
             if (result.Verified)
             {
+                NetworkRepair.Run(eng, log);
+                StartService(log);
                 Console.WriteLine("""
 
                     SUCCESS: no kill switch filters remain. Direct connectivity is restored.
@@ -155,6 +157,13 @@ static string WfpGuidance(uint code) => code switch
           2. If it still fails, try Safe Mode with Networking.
         """,
 };
+
+static void StartService(ILogger log)
+{
+    // Intent is OFF, so the restarted service only observes; the dashboard keeps working.
+    var code = NetworkRepair.RunTool("sc.exe", $"start {KillSwitchIds.ServiceName}", 15_000);
+    log.LogInformation("sc start {Service} exited with {Code} (protection stays OFF).", KillSwitchIds.ServiceName, code);
+}
 
 static void StopService(ILogger log)
 {

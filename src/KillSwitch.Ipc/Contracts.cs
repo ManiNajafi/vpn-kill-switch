@@ -71,7 +71,8 @@ public sealed record StatusDto(
     IReadOnlyList<EventDto> Events,
     long LatestEventSeq,
     PublicIpDto? PublicIp = null,
-    GhostDto? Ghost = null);
+    GhostDto? Ghost = null,
+    IReadOnlyList<string>? ForeignBlockers = null);
 
 public sealed record NetworkDto(
     string? CorePath,

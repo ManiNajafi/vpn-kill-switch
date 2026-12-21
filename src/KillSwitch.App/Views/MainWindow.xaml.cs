@@ -80,7 +80,7 @@ public partial class MainWindow : Window
     /// <summary>Runs the standalone recovery tool (elevated, own console). Only on explicit user request.</summary>
     private void OnEmergency(object sender, RoutedEventArgs e)
     {
-        if (!Ask("Emergency restore:\n\nThis turns the kill switch OFF, stops the service and removes all of its firewall filters, so direct internet access returns.\n\nContinue?"))
+        if (!Ask("Emergency restore:\n\nThis turns the kill switch OFF, removes all of its firewall filters and then repairs the connection: it names other programs that are blocking the internet, turns off a dead local proxy, flushes DNS and renews the IP address. No restart needed.\n\nContinue?"))
             return;
         var tool = Path.Combine(AppContext.BaseDirectory, "KillSwitch.Recovery.exe");
         if (!File.Exists(tool))

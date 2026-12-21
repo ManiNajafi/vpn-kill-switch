@@ -219,6 +219,70 @@ public sealed class WfpNativeEngine : IWfpEngine
         return result;
     }
 
+    public IReadOnlyList<string> EnumerateForeignBlockers()
+    {
+        // Outbound BLOCK filters from other software (VPN client kill switches, security suites).
+        // Read-only: these are never touched, only reported. Windows Firewall rules are skipped.
+        const uint page = 256;
+        var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var providerNames = new Dictionary<Guid, string?>();
+        Check(NativeMethods.FwpmFilterCreateEnumHandle0(H, IntPtr.Zero, out var enumHandle), "FwpmFilterCreateEnumHandle0");
+        try
+        {
+            while (true)
+            {
+                Check(NativeMethods.FwpmFilterEnum0(H, enumHandle, page, out var entries, out var returned), "FwpmFilterEnum0");
+                try
+                {
+                    for (var i = 0; i < returned; i++)
+                    {
+                        var f = Marshal.PtrToStructure<FWPM_FILTER0>(Marshal.ReadIntPtr(entries, i * IntPtr.Size));
+                        if (f.action.type != FWP_ACTION_BLOCK) continue;
+                        if (f.layerKey != WfpLayers.AleAuthConnectV4 && f.layerKey != WfpLayers.AleAuthConnectV6) continue;
+                        var provider = f.providerKey == IntPtr.Zero ? (Guid?)null : Marshal.PtrToStructure<Guid>(f.providerKey);
+                        if (_id.IsOwned(provider, f.subLayerKey)) continue;
+
+                        string? providerName = null;
+                        if (provider is { } pk && !providerNames.TryGetValue(pk, out providerName))
+                        {
+                            providerName = ProviderName(pk);
+                            providerNames[pk] = providerName;
+                        }
+                        var filterName = Marshal.PtrToStringUni(f.displayData.name) ?? "";
+                        var label = string.IsNullOrWhiteSpace(providerName) ? filterName : providerName!;
+                        if (string.IsNullOrWhiteSpace(label) || IsWindowsFirewall(label)) continue;
+                        counts[label] = counts.GetValueOrDefault(label) + 1;
+                    }
+                }
+                finally
+                {
+                    if (entries != IntPtr.Zero) NativeMethods.FwpmFreeMemory0(ref entries);
+                }
+                if (returned < page) break;
+            }
+        }
+        finally
+        {
+            NativeMethods.FwpmFilterDestroyEnumHandle0(H, enumHandle);
+        }
+        return counts.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key} ({kv.Value} block filter{(kv.Value == 1 ? "" : "s")})").ToList();
+    }
+
+    private static bool IsWindowsFirewall(string label) =>
+        label.StartsWith("Microsoft Windows", StringComparison.OrdinalIgnoreCase) ||
+        label.Contains("Windows Defender Firewall", StringComparison.OrdinalIgnoreCase) ||
+        label.Contains("Windows Firewall", StringComparison.OrdinalIgnoreCase) ||
+        label.Contains("WSH", StringComparison.Ordinal) ||
+        label.Contains("Edge traversal", StringComparison.OrdinalIgnoreCase) ||
+        label.Contains("Boot Time Filter", StringComparison.OrdinalIgnoreCase);
+
+    private string? ProviderName(Guid key)
+    {
+        if (NativeMethods.FwpmProviderGetByKey0(H, ref key, out var p) != 0 || p == IntPtr.Zero) return null;
+        try { return Marshal.PtrToStringUni(Marshal.PtrToStructure<FWPM_PROVIDER0>(p).displayData.name); }
+        finally { NativeMethods.FwpmFreeMemory0(ref p); }
+    }
+
     public void Dispose()
     {
         // Closing a dynamic session makes BFE delete its dynamic filters.

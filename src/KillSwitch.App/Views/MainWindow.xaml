@@ -184,6 +184,14 @@
                                 <TextBlock Text="{Binding Headline}" Foreground="White" FontWeight="Bold" TextWrapping="Wrap"/>
                             </Border>
                             <TextBlock Text="{Binding Subline}" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,8,0,8"/>
+                            <Border Background="{StaticResource AmberSoft}" CornerRadius="8" Padding="10,8" Margin="0,0,0,8"
+                                    Visibility="{Binding NetworkWarning, Converter={StaticResource NullToCollapsed}}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding NetworkWarning}" TextWrapping="Wrap" Foreground="{StaticResource Amber}"/>
+                                    <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,6,0,0" Click="OnEmergency"
+                                            Content="Restore internet now..."/>
+                                </StackPanel>
+                            </Border>
                             <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,0,0,8" Click="OnSettings"
                                     Content="Per-app mode: choose which apps to protect (File &gt; Settings)..."/>
                             <Grid>

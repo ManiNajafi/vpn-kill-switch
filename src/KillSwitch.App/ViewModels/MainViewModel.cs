@@ -61,6 +61,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _dnsStatus = "—";
     [ObservableProperty] private string _filterSummary = "—";
     [ObservableProperty] private string? _commandError;
+    [ObservableProperty] private string? _networkWarning;
     [ObservableProperty] private int _severityFilterIndex;
     [ObservableProperty] private bool _showLog;
     public ObservableCollection<LeakRow> LeakRows { get; } = new();
@@ -281,6 +282,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             "Disabled" => (StatusKind.Disabled, "DISABLED", "Unprotected: the kill switch is off, so traffic is not protected if the VPN drops."),
             _ => (StatusKind.Unknown, s.State.ToUpperInvariant(), ""),
         };
+
+        NetworkWarning = s.ProtectionActive ? null : Services.NetworkDiagnostics.Describe(s.ForeignBlockers);
 
         VpnStatus = s.State switch
         {

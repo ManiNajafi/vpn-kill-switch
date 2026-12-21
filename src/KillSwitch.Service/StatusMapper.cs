@@ -32,6 +32,7 @@ internal sealed class StatusMapper(SecurityLog log, PublicIpMonitor ipMonitor, G
                 ipMonitor.Changes, ipMonitor.StartedUtc, LastIpCheckUtc, ipMonitor.Warning,
                 ipMonitor.History.TakeLast(50).Select(h => new IpHistoryDto(h.TimeUtc, h.Address.ToString(), h.Country)).ToList()),
             new GhostDto(ghost.State.Enabled, ghost.State.AlignTimeZone,
-                ghost.Items().Select(i => new GhostItemDto(i.Description, i.Applied)).ToList()));
+                ghost.Items().Select(i => new GhostItemDto(i.Description, i.Applied)).ToList()),
+            s.ForeignBlockers);
     }
 }
