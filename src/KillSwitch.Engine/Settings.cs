@@ -34,9 +34,6 @@ public sealed record ServiceSettings
     /// <summary>When true, only Administrators may turn the kill switch OFF over IPC.</summary>
     public bool RequireAdminForDisable { get; init; }
 
-    /// <summary>Turn protection ON when v2rayN starts (only on the start edge; an OFF made while v2rayN runs is respected).</summary>
-    public bool AutoEnableOnV2rayNStart { get; init; }
-
     /// <summary>Log connections dropped by our filters (WFP net events). Opt-in until verified on target builds.</summary>
     public bool LogBlockedConnections { get; init; }
 

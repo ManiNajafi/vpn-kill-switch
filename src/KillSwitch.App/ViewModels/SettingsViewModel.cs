@@ -18,7 +18,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool _startMinimized = true;
 
     // Service
-    [ObservableProperty] private bool _autoEnableOnV2rayNStart;
     [ObservableProperty] private bool _requireAdminForDisable;
     [ObservableProperty] private bool _logBlockedConnections;
     [ObservableProperty] private bool _allowPrivateEndpoints;
@@ -57,7 +56,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     private void Fill(SettingsDto s)
     {
         _loaded = s;
-        AutoEnableOnV2rayNStart = s.AutoEnableOnV2rayNStart;
         RequireAdminForDisable = s.RequireAdminForDisable;
         LogBlockedConnections = s.LogBlockedConnections;
         AllowPrivateEndpoints = s.AllowPrivateEndpoints;
@@ -91,7 +89,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             return false;
         }
 
-        var dto = new SettingsDto(AutoEnableOnV2rayNStart, RequireAdminForDisable, LogBlockedConnections, AllowPrivateEndpoints,
+        var dto = new SettingsDto(RequireAdminForDisable, LogBlockedConnections, AllowPrivateEndpoints,
             EnableBootTimeFilters, V2rayNDirectory, TunInterfaceName, DohUrl, ManualCorePath, endpoints,
             VpnAppFullAccess: VpnAppFullAccess,
             ProtectedApps: ProtectedApps.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList());

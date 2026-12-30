@@ -8,7 +8,7 @@ using KillSwitch.Wfp.NetEvents;
 namespace KillSwitch.Service;
 
 /// <summary>
-/// Drives the engine: startup, network events, core process exits, v2rayN start (optional auto-enable)
+/// Drives the engine: startup, network events, core process exits, v2rayN start
 /// and periodic re-validation. Events only set a signal; the engine serializes the actual work.
 /// On service stop only the dynamic session is released — persistent blocks stay (stop ≠ OFF).
 /// </summary>
@@ -74,8 +74,7 @@ internal sealed class EngineHost(
     }
 
     /// <summary>
-    /// Auto-enable on the v2rayN start EDGE only (not-running → running). If the user turns protection
-    /// OFF while v2rayN keeps running, it stays OFF until v2rayN is started again.
+    /// Re-evaluates when v2rayN starts. Never turns protection ON: only an explicit user command does.
     /// </summary>
     private async Task WatchV2rayNStartsAsync(CancellationToken ct)
     {
@@ -89,10 +88,7 @@ internal sealed class EngineHost(
                 if (started)
                 {
                     log.Info(SecurityCategory.Vpn, "v2rayN started.");
-                    if (settings.Current.AutoEnableOnV2rayNStart && !engine.Status.ProtectionActive)
-                        await engine.EnableAsync("auto: v2rayN started", ct);
-                    else
-                        Signal("v2rayN started");
+                    Signal("v2rayN started");
                 }
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { break; }

@@ -7,7 +7,7 @@ namespace KillSwitch.Service;
 internal static class SettingsMapper
 {
     public static SettingsDto ToDto(ServiceSettings s, bool callerIsAdmin) => new(
-        s.AutoEnableOnV2rayNStart, s.RequireAdminForDisable, s.LogBlockedConnections, s.AllowPrivateEndpoints,
+        s.RequireAdminForDisable, s.LogBlockedConnections, s.AllowPrivateEndpoints,
         s.EnableBootTimeFilters, s.V2rayNDirectory, s.TunInterfaceName, s.DohUrl, s.ManualCorePath,
         s.ManualEndpoints.Select(e => new ManualEndpointDto(e.Host, e.Port, e.Protocol.ToString())).ToList(),
         callerIsAdmin, s.TrustedAppPaths, s.IpMonitorEnabled, s.VpnAppFullAccess, s.ProtectedApps);
@@ -15,7 +15,6 @@ internal static class SettingsMapper
     /// <summary>Applies GUI-editable fields onto the current settings; everything else is preserved.</summary>
     public static ServiceSettings Apply(ServiceSettings current, SettingsDto dto) => current with
     {
-        AutoEnableOnV2rayNStart = dto.AutoEnableOnV2rayNStart,
         RequireAdminForDisable = dto.RequireAdminForDisable,
         LogBlockedConnections = dto.LogBlockedConnections,
         AllowPrivateEndpoints = dto.AllowPrivateEndpoints,

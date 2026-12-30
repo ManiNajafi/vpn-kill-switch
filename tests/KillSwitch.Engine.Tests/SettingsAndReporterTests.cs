@@ -11,7 +11,7 @@ public class SettingsAndReporterTests
     public void Non_admin_may_only_change_convenience_options()
     {
         var cur = new ServiceSettings();
-        Assert.Empty(SettingsAuthorization.AdminOnlyChanges(cur, cur with { AutoEnableOnV2rayNStart = true }));
+        Assert.Empty(SettingsAuthorization.AdminOnlyChanges(cur, cur with { IpMonitorEnabled = false }));
     }
 
     public static TheoryData<string, ServiceSettings> TrafficAffecting => new()
@@ -36,7 +36,7 @@ public class SettingsAndReporterTests
     public void Restart_required_only_for_startup_settings()
     {
         var cur = new ServiceSettings();
-        Assert.False(SettingsAuthorization.RequiresRestart(cur, cur with { TunInterfaceName = "x", AutoEnableOnV2rayNStart = true }));
+        Assert.False(SettingsAuthorization.RequiresRestart(cur, cur with { TunInterfaceName = "x" }));
         Assert.True(SettingsAuthorization.RequiresRestart(cur, cur with { DohUrl = "https://9.9.9.9/dns-query" }));
     }
 
@@ -47,13 +47,24 @@ public class SettingsAndReporterTests
         try
         {
             var store = new SettingsStore(dir);
-            var s = new ServiceSettings { AutoEnableOnV2rayNStart = true, ManualEndpoints = [new ManualEndpoint("vpn.example.com", 8443, TransportProtocol.Udp)] };
+            var s = new ServiceSettings { IpMonitorEnabled = false, ManualEndpoints = [new ManualEndpoint("vpn.example.com", 8443, TransportProtocol.Udp)] };
             store.Save(s);
             var back = store.Load();
-            Assert.True(back.AutoEnableOnV2rayNStart);
+            Assert.False(back.IpMonitorEnabled);
             Assert.Equal(s.ManualEndpoints, back.ManualEndpoints);
         }
         finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void Service_never_enables_protection_on_its_own()
+    {
+        // Manual OFF must hold: the only caller of EnableAsync in the service is the user's IPC command.
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "KillSwitch.slnx"))) dir = dir.Parent;
+        var callers = Directory.GetFiles(Path.Combine(dir!.FullName, "src", "KillSwitch.Service"), "*.cs")
+            .Where(f => File.ReadAllText(f).Contains("EnableAsync(")).Select(Path.GetFileName);
+        Assert.Equal(["PipeServer.cs"], callers);
     }
 
     [Fact]

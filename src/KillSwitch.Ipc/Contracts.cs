@@ -42,7 +42,6 @@ public sealed record ManualEndpointDto(string Host, ushort Port, string Protocol
 
 /// <summary>Service settings editable from the GUI. Changes affecting permitted traffic require Administrator.</summary>
 public sealed record SettingsDto(
-    bool AutoEnableOnV2rayNStart,
     bool RequireAdminForDisable,
     bool LogBlockedConnections,
     bool AllowPrivateEndpoints,

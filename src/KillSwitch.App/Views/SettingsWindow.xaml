@@ -29,7 +29,6 @@
                 <Border Style="{StaticResource CardBorder}" IsEnabled="{Binding ServiceAvailable}">
                     <StackPanel>
                         <TextBlock Text="KILL SWITCH" Style="{StaticResource CardTitle}"/>
-                        <CheckBox Content="Turn ON automatically when v2rayN starts" IsChecked="{Binding AutoEnableOnV2rayNStart}" Margin="0,2"/>
                         <CheckBox Content="Keep protection active after v2rayN exits" IsChecked="True" IsEnabled="False" Margin="0,2"/>
                         <TextBlock Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="24,0,0,6"
                                    Text="Always on: closing or crashing v2rayN never turns the kill switch off. Only you can, with the main switch."/>
